@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TN CyberTech Bank - Application</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+        body { margin: 0; background-color: #f4f7f9; display: flex; justify-content: center; min-height: 100vh; }
+        .app-container { width: 100%; max-width: 400px; background: white; min-height: 100vh; padding-bottom: 30px; box-shadow: 0 0 20px rgba(0,0,0,0.05); }
+        
+        .header { padding: 15px 20px; border-bottom: 2px solid #FFD700; display: flex; justify-content: space-between; align-items: center; }
+        .logo-container { display: flex; align-items: center; gap: 8px; }
+        .text-container { display: flex; flex-direction: column; align-items: flex-start; }
+        .text-tn { font-size: 12px; font-weight: 900; color: #0A1836; line-height: 1; }
+        .text-cyber { font-size: 16px; font-weight: 900; color: #0A1836; line-height: 1; letter-spacing: -0.5px; }
+        .text-bank { font-size: 9px; font-weight: 700; color: #B8860B; line-height: 1.2; }
+        .user-icon { font-size: 24px; color: #0A2240; text-align: center;}
+        .welcome-text { font-size: 12px; font-weight: 600; color: #333; text-align: right;}
+
+        .content { padding: 20px; }
+        .title { text-align: center; margin-bottom: 5px; font-size: 22px; color: #0A2240; font-weight: 700; }
+        .subtitle { text-align: center; font-size: 11px; color: #666; margin-bottom: 25px; line-height: 1.5; }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 14px; color: #333; margin-bottom: 8px; font-weight: 500;}
+        .form-control { width: 100%; padding: 14px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; color: #333; outline: none; background: white; }
+        .form-control:focus { border-color: #B8860B; }
+        
+        .checkbox-group { display: flex; align-items: flex-start; margin: 20px 0; }
+        .checkbox-group input { margin-right: 10px; margin-top: 3px; width: 16px; height: 16px; accent-color: #B8860B; }
+        .checkbox-group label { font-size: 12px; color: #555; line-height: 1.4; }
+
+        .btn-main { width: 100%; background: linear-gradient(90deg, #D4AF37, #FFDF00, #D4AF37); color: #000; font-size: 16px; font-weight: 700; padding: 16px; border: none; border-radius: 8px; cursor: pointer; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <div class="logo-container">
+                <svg width="34" height="34" viewBox="0 0 100 100">
+                    <rect x="10" y="10" width="15" height="15" fill="#B8860B"/>
+                    <rect x="30" y="20" width="15" height="15" fill="#D4AF37"/>
+                    <rect x="10" y="35" width="15" height="15" fill="#FFD700"/>
+                    <path d="M40 35 H80 V80 H40 V65 H65 V50 H40 Z" fill="#B8860B"/>
+                </svg>
+                <div class="text-container">
+                    <div class="text-tn">TN</div>
+                    <div class="text-cyber">CyberTech</div>
+                    <div class="text-bank">Bank Limited</div>
+                </div>
+            </div>
+            <div>
+                <div class="user-icon">👤</div>
+                <div class="welcome-text">Welcome</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="title">Loan Application</div>
+            <div class="subtitle">Please fill in all required details accurately. All information is kept confidential and used only for loan processing and verification only.</div>
+
+            <form onsubmit="submitForm(event)">
+                <div class="form-group"><label>Full Name</label><input type="text" class="form-control" id="fullName" required></div>
+                <div class="form-group"><label>Phone Number</label><input type="tel" class="form-control" id="phoneNumber" placeholder="07XXXXXXXX" required></div>
+                <div class="form-group"><label>National ID</label><input type="text" class="form-control" id="nationalId" required></div>
+                
+                <!-- Editable Loan Amount field -->
+                <div class="form-group">
+                    <label>Loan Amount (USD)</label>
+                    <input type="number" class="form-control" id="loanAmount" placeholder="Enter amount" min="100" step="50" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Employment Status</label>
+                    <select class="form-control" id="employmentStatus">
+                        <option>Self-Employed</option>
+                        <option>Employed</option>
+                        <option>Unemployed</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Monthly Net Income</label><input type="number" class="form-control" id="monthlyIncome" placeholder="USD 0.00" required></div>
+                <div class="form-group">
+                    <label>Repayment</label>
+                    <select class="form-control" id="repaymentTerm">
+                        <option>6 months</option>
+                        <option>12 months</option>
+                        <option>24 months</option>
+                    </select>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="terms" required>
+                    <label for="terms">I confirm that the information provided is true and I agree to the TN CyberTech Bank Loans terms and conditions.</label>
+                </div>
+
+                <button type="submit" class="btn-main">SUBMIT APPLICATION</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Pre-fill with calculator amount, but customer can change it freely
+        const savedAmount = sessionStorage.getItem('loanAmount') || '5000';
+        document.getElementById('loanAmount').value = savedAmount;
+
+        function submitForm(e) {
+            e.preventDefault();
+            let phone = document.getElementById('phoneNumber').value;
+            let amount = document.getElementById('loanAmount').value;
+
+            sessionStorage.setItem('userPhone', phone);
+            sessionStorage.setItem('loanAmount', amount);
+
+            window.location.href = 'splash.html';
+        }
+    </script>
+</body>
+</html>
